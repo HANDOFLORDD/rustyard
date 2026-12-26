@@ -1,6 +1,6 @@
 name = "RustyNotch"
-repository = "https://github.com/HANDOFLORDD/onyx"
-icon = "https://raw.githubusercontent.com/HANDOFLORDD/onyx/main/assets/rustynotch-logo.png"
+repository = "https://github.com/HANDOFLORDD/rustynotch"
+icon = "https://raw.githubusercontent.com/HANDOFLORDD/rustynotch/main/assets/rustynotch-logo.png"
 category = "productivity"
 gui = true
 alternatives_to = ["droppy"]
