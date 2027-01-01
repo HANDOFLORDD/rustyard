@@ -1192,8 +1192,9 @@ impl Rustyard {
         let filters = self.search_filters;
         let active = filters.desktop || filters.current_os;
         let (total, count, hits, unknown) = self.found(self.shown);
+        let interpretation = self.search_interpretation();
         if total == 0 && !active && self.need.is_empty() {
-            return empty_search(t, &self.query);
+            return column![interpretation, empty_search(t, &self.query)].spacing(12).into();
         }
         let mut controls = row![
             filter_button(
@@ -1232,7 +1233,7 @@ impl Rustyard {
             } else {
                 filtered_out()
             };
-            return column![controls, hint].spacing(16).into();
+            return column![interpretation, controls, hint].spacing(16).into();
         }
         let rows: Vec<Element<'_, Message>> = hits
             .into_iter()
@@ -1252,6 +1253,7 @@ impl Rustyard {
                     n => t.apps_results_many(n, self.query.trim()),
                 },
             ),
+            interpretation,
             self.feature_filters(),
             controls,
             body,
@@ -1284,6 +1286,10 @@ impl Rustyard {
                     Some((at, found.apps.iter().filter_map(place).collect()))
                 })
                 .collect();
+            let interpretation = search::translated_query(&self.index, &self.query).map(|query| {
+                let features = found.read.iter().map(|f| f.id.clone()).collect();
+                (query, features)
+            });
             let unknown = self.unknowns(&found);
             let words_find = !found.hits.is_empty() || unknown.left_out > 0 || self.words_alone_find();
             let hits = found
@@ -1296,6 +1302,7 @@ impl Rustyard {
                 .collect();
             *searched = Some(Searched {
                 query: self.query.clone(),
+                interpretation,
                 need: self.need.clone(),
                 include_unknown: self.include_unknown,
                 index: Arc::downgrade(&self.index),
@@ -2365,6 +2372,7 @@ mod tests {
         app.query = "editor".into();
         *app.searched.borrow_mut() = Some(Searched {
             query: app.query.clone(),
+            interpretation: None,
             need: Vec::new(),
             include_unknown: false,
             index: Arc::downgrade(&app.index),
