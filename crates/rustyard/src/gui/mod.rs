@@ -379,6 +379,8 @@ struct Rustyard {
     busy: HashMap<String, &'static str>,
     progress: HashMap<String, Progress>,
     plans: HashMap<String, Result<Plan, String>>,
+    #[cfg(test)]
+    local_manifest: Option<Box<App>>,
     dialog: Option<Dialog>,
     waiting: VecDeque<Dialog>,
     show_tech: bool,
@@ -1116,6 +1118,8 @@ impl Rustyard {
             busy: HashMap::new(),
             progress: HashMap::new(),
             plans: HashMap::new(),
+            #[cfg(test)]
+            local_manifest: None,
             dialog: None,
             waiting: VecDeque::new(),
             show_tech: false,
