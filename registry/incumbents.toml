@@ -2712,3 +2712,11 @@ name = "payload-dumper-go"
 maker = "oralit"
 aliases = ["payload_dumper"]
 commands = ["payload-dumper-go"]
+
+[[incumbent]]
+id = "windows-settings"
+name = "Windows Settings"
+maker = "Microsoft"
+aliases = ["Settings app", "SystemSettings", "PC settings"]
+apps = ["Settings"]
+os = ["windows"]
