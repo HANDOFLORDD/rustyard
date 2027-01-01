@@ -1,6 +1,7 @@
 mod actions;
 mod alternatives;
 mod apps;
+mod basket;
 mod beyond;
 mod chrome;
 mod dates;
@@ -133,6 +134,7 @@ enum Page {
     Language,
     Oxidize,
     Apps,
+    Basket,
     Settings,
     Port,
 }
@@ -141,8 +143,15 @@ enum Page {
 enum Intent {
     Copy,
     Pack,
+    Basket,
     Replace,
     Update,
+}
+
+impl Intent {
+    fn is_selection(self) -> bool {
+        matches!(self, Self::Pack | Self::Basket)
+    }
 }
 
 #[derive(Debug, Clone)]
@@ -255,6 +264,9 @@ enum Message {
     FindFeature(String),
     Open(String),
     Back,
+    SetBasket(String, bool),
+    ClearBasket,
+    ReviewBasket,
     ToggleTech,
     Planned(String, Result<Plan, String>),
     Install(Vec<String>, Intent),
@@ -349,6 +361,7 @@ struct Rustyard {
     page: Page,
     suggestions_hidden: bool,
     detail: Option<String>,
+    basket: BTreeSet<String>,
     query: String,
     searched: std::cell::RefCell<Option<Searched>>,
     offered: std::cell::RefCell<Option<Offered>>,
@@ -1085,6 +1098,7 @@ impl Rustyard {
             page: Page::Discover,
             suggestions_hidden: false,
             detail: None,
+            basket: BTreeSet::new(),
             language_menu: None,
             query: String::new(),
             searched: std::cell::RefCell::new(None),
@@ -1398,6 +1412,7 @@ impl Rustyard {
                 Page::Browse => self.browse(),
                 Page::Language => self.language_view(),
                 Page::Apps => self.installed(),
+                Page::Basket => self.basket_view(),
                 Page::Oxidize => self.oxidize_view(),
                 Page::Settings => self.settings(),
                 Page::Port => self.port_view(),
