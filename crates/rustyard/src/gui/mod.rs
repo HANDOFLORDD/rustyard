@@ -17,6 +17,7 @@ mod packs;
 mod pixels;
 mod place;
 mod progress;
+mod project;
 mod recommendations;
 mod settings;
 #[cfg(windows)]
@@ -294,6 +295,10 @@ enum Message {
     Present(Vec<oxidize::Present>),
     Pick(String, bool),
     HideSuggestions,
+    ToggleProject,
+    ProjectPath(String),
+    CheckProject,
+    ProjectChecked(Instant, Option<Vec<project::Match>>),
     HideProgram(String),
     ShowHiddenPrograms,
     SetTheme(ThemeChoice),
@@ -1151,6 +1156,11 @@ impl Rustyard {
                 iced::keyboard::listen().filter_map(shortcut)
             },
             iced::event::listen_with(mouse_shortcut),
+            if self.features_an_app() && self.project_open() {
+                iced::event::listen_with(project::dropped)
+            } else {
+                iced::Subscription::none()
+            },
             if self.config.auto_update_paused_until.is_some() {
                 iced::Subscription::run(auto_update_ticks)
             } else {
